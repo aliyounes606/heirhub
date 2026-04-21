@@ -58,7 +58,7 @@ We addressed common performance bottlenecks found in standard APIs:
 
 1. **Clone the repository:**
    ```bash
-   git clone <repo-url>
+   git clone https://github.com/aliyounes606/heirhub.git
    cd hirehub
    ```
 
