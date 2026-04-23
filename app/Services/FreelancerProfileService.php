@@ -44,7 +44,9 @@ class FreelancerProfileService
             'reviews.reviewer:id,first_name,last_name'
         ]);
 
-        $profile->loadCount('user.projects');
+        if ($profile->user) {
+            $profile->user->loadCount('projects');
+        }
 
         return $profile;
     }
