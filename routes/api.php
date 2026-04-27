@@ -3,7 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\{ProjectController, FreelancerController, BidController, StatsController, AuthController};
+use App\Http\Controllers\{ProjectController, FreelancerController, BidController, StatsController, AuthController, ReviewController};
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -29,4 +29,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/admin/stats', StatsController::class)->middleware('role:admin');
 
     Route::put('/profile', [ProfileController::class, 'update'])->middleware('verified.freelancer');
+
+    Route::get('/reviews', [ReviewController::class, 'index']);
+    Route::get('/reviews/{review}', [ReviewController::class, 'show']);
+    Route::post('/reviews', [ReviewController::class, 'store']);
 });

@@ -35,7 +35,6 @@ class ProjectService
             $query->minBudget((int) $request->input('min_budget'));
         }
 
-        // Filter: published this month only
         if ($request->boolean('this_month')) {
             $query->publishedThisMonth();
         }
