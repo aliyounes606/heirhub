@@ -5,6 +5,7 @@ use App\Enums\Availability;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 
 class FreelancerProfile extends Model
 {
@@ -43,19 +44,21 @@ class FreelancerProfile extends Model
     }
 
     /**
-     * Rating display accessor — uses a preloaded aggregate when available
-     * to avoid N+1 queries in list endpoints.
+     * Rating display accessor — checks multiple sources in priority order
+     * to avoid unnecessary DB queries:
      *
-     * If `reviews_avg_rating` was preloaded via withAvg('reviews', 'rating'),
-     * it uses that value directly. Otherwise, falls back to a live query
-     * (acceptable for single-model views).
+     *  Cached value (set by RecalculateFreelancerRating job)
+     *  Preloaded aggregate via withAvg('reviews', 'rating') — avoids N+1 in listings
+     *  Live query fallback (acceptable for single-model views)
      */
     protected function ratingDisplay(): Attribute
     {
         return Attribute::make(
             get: function () {
-                // Use preloaded aggregate if available (avoids N+1 in listings)
-                $avg = $this->reviews_avg_rating ?? $this->reviews()->avg('rating');
+                $cachedRating = Cache::get("freelancer_rating:{$this->id}");
+
+                $avg = $cachedRating ?? $this->reviews_avg_rating ?? $this->reviews()->avg('rating');
+
                 return $avg ? number_format((float) $avg, 1) . ' ⭐' : 'No reviews yet';
             }
         );

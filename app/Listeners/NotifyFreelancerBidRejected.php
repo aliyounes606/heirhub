@@ -3,18 +3,18 @@
 namespace App\Listeners;
 
 use App\Events\BidRejected;
+use App\Jobs\SendBidRejectedNotification;
 
 class NotifyFreelancerBidRejected
 {
     /**
-     * Handle the event.
+     * Handle the event by dispatching the email notification job.
      *
-     * Future notification logic goes here (email, SMS, push, etc.).
-     * Adding a new channel = adding a new listener, never modifying the service.
+     * The actual email sending is deferred to a queued job so the
+     * API response is not blocked by mail delivery.
      */
     public function handle(BidRejected $event): void
     {
-        // Extension point for future notification channels (email, SMS, push, in-app).
-        // Example: $event->bid->freelancer->notify(new BidRejectedNotification($event->bid));
+        SendBidRejectedNotification::dispatch($event->bid);
     }
 }

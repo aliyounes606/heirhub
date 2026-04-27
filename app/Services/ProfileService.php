@@ -2,6 +2,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Services\FreelancerProfileService;
 use Illuminate\Support\Facades\DB;
 
 class ProfileService
@@ -31,5 +32,7 @@ class ProfileService
                 $user->skills()->sync($skillsSyncData);
             }
         });
+
+        FreelancerProfileService::invalidateCache();
     }
 }

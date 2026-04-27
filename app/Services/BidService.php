@@ -8,6 +8,7 @@ use App\Enums\BidStatus;
 use App\Enums\ProjectStatus;
 use App\Events\BidAccepted;
 use App\Events\BidRejected;
+use App\Services\ProjectService;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
 
@@ -72,6 +73,11 @@ class BidService implements BidServiceInterface
      */
     public function acceptBid(Bid $bid): Bid
     {
+
+        $competingBidIds = $bid->project->bids()
+            ->where('id', '!=', $bid->id)
+            ->pluck('id');
+
         DB::transaction(function () use ($bid) {
 
             $bid->update(['status' => BidStatus::Accepted->value]);
@@ -83,8 +89,17 @@ class BidService implements BidServiceInterface
                 ->update(['status' => BidStatus::Rejected->value]);
         });
 
+        ProjectService::invalidateCache();
 
         event(new BidAccepted($bid));
+
+        // Dispatch BidRejected event for each auto-rejected competing bid
+        if ($competingBidIds->isNotEmpty()) {
+            $rejectedBids = Bid::whereIn('id', $competingBidIds)->get();
+            foreach ($rejectedBids as $rejectedBid) {
+                event(new BidRejected($rejectedBid));
+            }
+        }
 
         return $bid;
     }

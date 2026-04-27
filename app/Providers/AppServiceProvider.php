@@ -7,7 +7,6 @@ use App\Contracts\BidServiceInterface;
 use App\Services\BidService;
 use App\Contracts\AuthServiceInterface;
 use App\Services\AuthService;
-
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -27,3 +26,4 @@ class AppServiceProvider extends ServiceProvider
         //
     }
 }
+
