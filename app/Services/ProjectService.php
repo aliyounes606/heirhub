@@ -47,6 +47,9 @@ class ProjectService
             if ($request->filled('min_budget')) {
                 $query->minBudget((int) $request->input('min_budget'));
             }
+            if ($request->boolean('this_month')) {
+                $query->publishedThisMonth();
+            }
 
             if ($request->boolean('this_month')) {
                 $query->publishedThisMonth();
@@ -114,5 +117,30 @@ class ProjectService
     public static function invalidateCache(): void
     {
         Cache::increment(self::CACHE_VERSION_KEY);
+    }
+
+    public function updateProject(Project $project, array $data): Project
+    {
+        return DB::transaction(function () use ($project, $data) {
+
+            $tags = $data['tags'] ?? null;
+            unset($data['tags']);
+
+            $project->update($data);
+
+            if (!is_null($tags)) {
+                $project->tags()->sync($tags);
+            }
+
+            return $project;
+        });
+    }
+
+    /**
+     * Delete a project and all related data (bids, attachments, reviews cascade via FK).
+     */
+    public function deleteProject(Project $project): void
+    {
+        $project->delete();
     }
 }
