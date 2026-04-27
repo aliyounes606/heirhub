@@ -72,4 +72,33 @@ class ProjectService
             'reviews.reviewer:id,first_name,last_name'
         ]);
     }
+
+    /**
+     * Update a project and sync tags if provided.
+     * Wrapped in a transaction for atomicity — same approach as createNewProject.
+     */
+    public function updateProject(Project $project, array $data): Project
+    {
+        return DB::transaction(function () use ($project, $data) {
+
+            $tags = $data['tags'] ?? null;
+            unset($data['tags']);
+
+            $project->update($data);
+
+            if (!is_null($tags)) {
+                $project->tags()->sync($tags);
+            }
+
+            return $project;
+        });
+    }
+
+    /**
+     * Delete a project and all related data (bids, attachments, reviews cascade via FK).
+     */
+    public function deleteProject(Project $project): void
+    {
+        $project->delete();
+    }
 }

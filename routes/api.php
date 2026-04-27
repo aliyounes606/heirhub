@@ -16,6 +16,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/projects', [ProjectController::class, 'index']);
     Route::get('/projects/{project}', [ProjectController::class, 'show']);
     Route::post('/projects', [ProjectController::class, 'store'])->middleware('role:client');
+    Route::put('/projects/{project}', [ProjectController::class, 'update'])->middleware('role:client');
+    Route::delete('/projects/{project}', [ProjectController::class, 'destroy'])->middleware('role:client');
 
     Route::get('/freelancers', [FreelancerController::class, 'index']);
     Route::get('/freelancers/{freelancer}', [FreelancerController::class, 'show']);
